@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Two Sandwiches Walked Into a Bodega</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;700;800&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,700;1,8..60,400&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: a newspaper food feature told like a cozy pixel game, one long continuous scroll
+IDEA: one day at the corner deli as a pixel-art scene; the sky steps from dawn to night as the story moves
+PICTURE: a fixed pixel storefront (200x140 canvas scaled up crisp); pixel panels, prints and a sandwich-sprite chart scroll over it
+COLOUR and TYPE: lavender facade, tomato awning, mustard band, banded sky; Source Serif 4 for text and headlines, Libre Franklin for labels (newspaper type over pixel art)
+LAYOUT: cover, five daytime chapters, then the night template cards, closing
+*/
+:root{
+  --sky1:#a7cdea;--sky2:#ffd9b8;--skyBands:linear-gradient(#a7cdea,#ffd9b8);
+  --card:#fffaf0;--cardInk:#1d1830;--cardSub:#5b5470;--rule:rgba(29,24,48,.18);--line:#2a2140;
+  --tomato:#e2453a;--mustard:#f6d64a;
+}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{color:var(--cardInk);font:17px/1.6 "Source Serif 4",Georgia,serif;overflow-x:clip;background:#05070f}
+.sky{position:fixed;inset:0;z-index:-4;background:var(--skyBands)}
+.stage{position:fixed;inset:0;z-index:-3;pointer-events:none}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 100%;image-rendering:pixelated;image-rendering:crisp-edges}
+.veil{position:fixed;inset:0;z-index:-1;pointer-events:none;background:var(--veil,rgba(255,250,240,.45))}
+
+/* pixel frame: notched corners from four flat shadows, plus a hard drop shadow */
+.px{box-shadow:0 -4px 0 0 var(--line),0 4px 0 0 var(--line),-4px 0 0 0 var(--line),4px 0 0 0 var(--line),10px 10px 0 0 rgba(0,0,0,.22)}
+.clock{position:fixed;top:18px;right:max(3vw,18px);z-index:40;font:700 14px/1 "Libre Franklin",Helvetica,Arial,sans-serif;white-space:nowrap;color:var(--cardInk);background:var(--card);padding:10px 12px}
+
+.panel{position:relative;max-width:680px;margin:0 auto;background:var(--card);color:var(--cardInk);padding:clamp(22px,4vw,40px);transition:background .3s steps(3),color .3s steps(3)}
+.panel.w{max-width:940px}
+.wrap{padding:0 20px}
+.gap{height:55svh}.gap.s{height:30svh}
+.panel p{margin:0 0 1.1em}.panel p:last-child{margin-bottom:0}
+.drop::first-letter{float:left;font:700 3.6em/.85 "Source Serif 4",Georgia,serif;padding:.04em .12em 0 0;color:var(--tomato)}
+
+/* cover */
+.cover{padding-top:12svh;text-align:center}
+.kicker{font:700 13px/1 "Libre Franklin",Helvetica,Arial,sans-serif;margin:0 0 20px;color:var(--cardSub)}
+h1{font:700 clamp(38px,6.6vw,68px)/1 "Source Serif 4",Georgia,serif;margin:0 0 20px;text-wrap:balance}
+.dek{font-size:clamp(18px,2vw,21px);line-height:1.45;color:var(--cardSub);margin:0 auto 22px!important;max-width:600px;text-wrap:balance}
+.byline{font:400 13px/1.5 "Libre Franklin",Helvetica,Arial,sans-serif;color:var(--cardSub)}
+.byline b{color:var(--cardInk)}
+.cue{margin-top:26px;font:400 12px/1 "Libre Franklin",Helvetica,Arial,sans-serif;color:var(--cardSub)}
+.cue i{display:block;font-style:normal;font-size:18px;margin-top:8px;animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+
+/* chapter label */
+.chap{display:block;width:max-content;max-width:calc(100% - 40px);margin:0 auto;text-align:center;background:var(--mustard);color:#1d1830;padding:16px 26px 14px;--line:#2a2140}
+.chap small{display:block;font:700 12px/1 "Libre Franklin",Helvetica,Arial,sans-serif;margin-bottom:10px}
+.chap h2{font:700 clamp(28px,4.6vw,46px)/1.02 "Source Serif 4",Georgia,serif;margin:0;color:var(--tomato);text-wrap:balance;text-shadow:3px 3px 0 #fffaf0}
+.ask{font:700 clamp(24px,3.4vw,32px)/1.2 "Source Serif 4",Georgia,serif;text-align:center;text-wrap:balance;margin:0!important}
+.ask em{font-style:normal;color:var(--tomato)}
+h3{font:700 21px/1.25 "Source Serif 4",Georgia,serif;margin:0 0 6px}
+
+/* photo prints */
+.ph{margin:0;position:relative}
+.slot{position:relative;aspect-ratio:4/3;background:#e7dfcf;overflow:hidden;cursor:pointer;display:grid;place-items:center}
+.slot:focus-visible{outline:4px solid var(--tomato);outline-offset:3px}
+.slot span{font:400 12px/1.6 "Libre Franklin",Helvetica,Arial,sans-serif;color:#6b6457;text-align:center;padding:12px;border:3px dotted #b5ab98;margin:12px}
+.slot.drag{background:#dcd1bb}
+.slot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.slot .tint{position:absolute;inset:0;background:linear-gradient(var(--sky1),var(--sky2));mix-blend-mode:soft-light;opacity:0;pointer-events:none}
+.slot.has .tint{opacity:.4}.slot.has span{display:none}
+.ph figcaption{font:400 14px/1.4 "Source Serif 4",Georgia,serif;color:var(--cardSub);margin-top:8px}
+.print{background:var(--card);color:var(--cardInk);padding:12px 12px 14px;transition:background .3s steps(3)}
+.tape::before,.tape::after{content:"";position:absolute;z-index:3;width:56px;height:16px;top:-10px;background:var(--mustard);box-shadow:0 0 0 3px var(--line)}
+.tape::before{left:22px}.tape::after{right:22px;background:#f08a7e}
+.wide{max-width:980px;margin:0 auto}
+.wide .slot{aspect-ratio:16/9}
+.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:36px;max-width:900px;margin:0 auto}
+.quote{font:400 18px/1.45 "Source Serif 4",Georgia,serif;margin:12px 4px 0;padding-left:12px;border-left:4px solid var(--tomato)}
+
+/* data */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:4px;background:var(--line);border:4px solid var(--line);margin:22px 0 8px}
+.stat{background:var(--card);padding:14px 16px}
+.stat b{display:block;font:800 clamp(26px,3.6vw,34px)/1 "Libre Franklin",Helvetica,Arial,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.stat span{font:400 11px/1.4 "Libre Franklin",Helvetica,Arial,sans-serif;color:var(--cardSub)}
+.fig{position:relative;height:300px;margin:14px 0 6px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.key{display:flex;align-items:center;gap:10px;font:400 12px/1.3 "Libre Franklin",Helvetica,Arial,sans-serif;color:var(--cardSub)}
+.figlab{font:700 13px/1.3 "Libre Franklin",Helvetica,Arial,sans-serif;margin:26px 0 4px}
+.row{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) 4.2em;gap:12px;align-items:center;padding:9px 0;border-bottom:3px dotted var(--rule)}
+.row .n{display:block;font:400 11px/1.3 "Libre Franklin",Helvetica,Arial,sans-serif;color:var(--cardSub);margin-top:2px}
+.track{position:relative;height:16px;background:rgba(127,127,127,.15)}
+.rng{position:absolute;top:4px;height:8px;background:rgba(226,69,58,.45)}
+.med{position:absolute;top:0;width:16px;height:16px;margin-left:-8px;background:var(--tomato);box-shadow:0 0 0 3px var(--line)}
+.row .v{text-align:right;font-weight:700;white-space:nowrap}
+.src{font:400 14px/1.45 "Source Serif 4",Georgia,serif;color:var(--cardSub);margin-top:14px!important}
+details{margin-top:12px;font:400 15px/1.4 "Source Serif 4",Georgia,serif}
+summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+textarea{width:100%;min-height:140px;font:14px/1.4 ui-monospace,Menlo,monospace;padding:10px;border:3px solid var(--line);border-radius:0;background:transparent;color:inherit}
+button{font:700 13px "Libre Franklin",Helvetica,Arial,sans-serif;min-height:44px;padding:0 18px;border:0;background:var(--tomato);color:#fff;cursor:pointer;margin:12px 4px 4px;box-shadow:0 -3px 0 0 var(--line),0 3px 0 0 var(--line),-3px 0 0 0 var(--line),3px 0 0 0 var(--line),5px 5px 0 0 rgba(0,0,0,.25)}
+button:active{transform:translate(3px,3px)}
+button:focus-visible{outline:3px solid var(--mustard);outline-offset:4px}
+
+/* menu board */
+.board{background:#24453a;color:#f4efe0;padding:22px 24px 18px;margin:26px 6px;--line:#7a4a28}
+.board h4{font:700 14px/1 "Libre Franklin",Helvetica,Arial,sans-serif;margin:0 0 14px;color:var(--mustard);text-align:center}
+.item{display:flex;align-items:center;gap:10px;font-size:22px;line-height:1.25;padding:6px 0;flex-wrap:wrap}
+.item .dots{flex:1;border-bottom:3px dotted rgba(244,239,224,.35);min-width:30px}
+.tag{font:400 11px/1.3 "Libre Franklin",Helvetica,Arial,sans-serif;background:var(--mustard);color:#1d1830;padding:4px 7px}
+.item.no{color:rgba(244,239,224,.55)}
+.item.no em{font-style:normal;position:relative}
+.item.no em::after{content:"";position:absolute;left:-4px;right:-4px;top:50%;height:4px;background:var(--tomato)}
+.item.no .tag{background:var(--tomato);color:#fff}
+.why{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:18px;margin:6px 0 22px}
+.why>div{border-top:4px solid var(--tomato);padding-top:12px}
+.why p{font-size:16px}
+
+/* night template cards */
+.step{max-width:min(420px,calc(100% - 40px));margin:0 auto;background:var(--card);color:var(--cardInk);padding:12px 12px 20px;opacity:.45;transform:translateY(12px);transition:opacity .4s steps(3),transform .4s steps(3),background .3s steps(3)}
+.step.on{opacity:1;transform:none}
+.step .txt{padding:14px 8px 0}
+.step time{display:block;font:700 12px/1 "Libre Franklin",Helvetica,Arial,sans-serif;margin-bottom:10px;opacity:.75;white-space:nowrap}
+.step p{margin:0;font-size:17px}
+@media(min-width:900px){.step{margin-left:6vw}.step.alt{margin-left:auto;margin-right:6vw}}
+.tmpl{font:400 12px/1.4 "Libre Franklin",Helvetica,Arial,sans-serif;text-align:center;color:#fff;margin:0}
+footer{font:400 14px/1.6 "Source Serif 4",Georgia,serif;padding:14px 0 0;margin:14px 0 0;border-top:3px dotted var(--rule)}
+@media(max-width:600px){.row{grid-template-columns:minmax(0,7em) minmax(0,1fr) 3.8em;gap:8px}.board{padding:18px 14px}.item{font-size:19px}}
+@media(prefers-reduced-motion:reduce){.cue i{animation:none}.step,.step.on{transition:none;transform:none}}
+
+/* draft furniture */
+.tk{background:var(--mustard);color:#1d1830;padding:0 4px;font:700 .85em "Libre Franklin",sans-serif}
+.nref{font:700 10px/1 "Libre Franklin",sans-serif;vertical-align:super;margin-left:2px;padding:1px 4px;background:var(--tomato);color:#fff;text-decoration:none}
+.nref:focus-visible{outline:2px solid var(--cardInk)}
+.qtk{max-width:680px;margin:0 auto;background:var(--card);color:var(--cardInk);padding:24px 28px;font:italic 400 clamp(20px,2.6vw,26px)/1.3 "Source Serif 4",Georgia,serif;border-left:10px solid var(--mustard)}
+.qtk small{display:block;font:700 12px/1 "Libre Franklin",sans-serif;font-style:normal;color:var(--tomato);margin-bottom:10px}
+.sub{color:var(--cardSub);margin:0 0 6px!important}
+.units{margin:18px 0 10px;color:var(--cardInk)}.units svg{display:block;max-width:100%}
+.units.sm{margin:10px 0}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;font:500 13px/1.3 "Libre Franklin",sans-serif;color:var(--cardSub)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{display:inline-block;width:21px;height:18px;color:var(--cardInk)}.sw svg{width:100%;height:100%;display:block}
+.dot{display:inline-block;width:10px;height:10px}
+.tags{display:flex;flex-wrap:wrap;gap:14px;margin-top:18px}
+.ptag{background:#fffaf0;color:#1d1830;padding:10px 14px 10px 22px;position:relative;box-shadow:0 -3px 0 0 #2a2140,0 3px 0 0 #2a2140,-3px 0 0 0 #2a2140,3px 0 0 0 #2a2140;min-width:120px}
+.ptag::before{content:"";position:absolute;left:8px;top:50%;width:6px;height:6px;margin-top:-3px;background:#2a2140}
+.ptag b{display:block;font:800 22px/1.1 "Libre Franklin",sans-serif;white-space:nowrap}
+.ptag span{font:500 12px/1.3 "Libre Franklin",sans-serif;color:#5b5470}
+.ptag.hot{background:#ffe0dc}.ptag.gold{background:#fff1b8}
+.split{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:22px;margin-top:20px}
+.split h4{font:700 13px/1.2 "Libre Franklin",sans-serif;margin:0;border-top:4px solid var(--tomato);padding-top:10px}
+.split p{font:500 15px/1.4 "Libre Franklin",sans-serif;margin:0}
+.cmp{position:relative;margin:22px 0 6px;padding-top:26px}
+.axis{position:absolute;top:0;left:0;right:0;height:20px;font:500 12px/1 "Libre Franklin",sans-serif;color:var(--cardSub)}
+.axis span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.axis span:first-child{transform:none}.axis span:last-child{transform:translateX(-100%)}
+.crow{padding:12px 0 14px;border-bottom:3px dotted var(--rule)}
+.cname{font:700 15px/1.3 "Libre Franklin",sans-serif;margin-bottom:8px}
+.cname span{display:block;font-weight:400;font-size:13px;color:var(--cardSub)}
+.ctrack{position:relative;height:20px;background:rgba(127,127,127,.12)}
+.band{position:absolute;top:4px;height:12px;background:rgba(226,69,58,.5)}
+.band.thin{top:8px;height:4px;background:rgba(226,69,58,.6)}
+.tick{position:absolute;top:2px;width:4px;height:16px;margin-left:-2px;background:var(--line)}
+.cmed{position:absolute;top:0;width:20px;height:20px;margin-left:-10px;background:var(--tomato);box-shadow:0 0 0 3px var(--line)}
+.cnotes{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font:500 12px/1.3 "Libre Franklin",sans-serif;color:var(--cardSub);margin-top:8px}
+.egg{display:flex;align-items:center;gap:18px;margin:4px 0 18px;padding:14px 16px;background:rgba(246,214,74,.25)}
+.egg b{display:block;font:800 clamp(30px,4vw,40px)/1 "Libre Franklin",sans-serif}
+.egg span{font:500 13px/1.35 "Libre Franklin",sans-serif;color:var(--cardSub)}
+.eggart{flex:none;width:36px;height:44px;background:#fffaf0;box-shadow:0 -4px 0 0 #2a2140,0 4px 0 0 #2a2140,-4px 0 0 0 #2a2140,4px 0 0 0 #2a2140;clip-path:polygon(25% 0,75% 0,100% 30%,100% 80%,75% 100%,25% 100%,0 80%,0 30%)}
+.callbar{display:flex;height:22px;margin:18px 0 10px;gap:2px}.callbar i{display:block;min-width:3px}
+.method h3{margin-bottom:12px}.method p{font-size:16px}
+.notes summary{font:700 14px/1.3 "Libre Franklin",sans-serif;color:var(--tomato)}
+.notes ol{margin:8px 0 0;padding-left:1.4em;font-size:15px}.notes li{margin:0 0 .6em;padding-left:4px}
+.notes li:target{background:rgba(246,214,74,.4)}
+html{scroll-padding-top:90px}
+</style>
+</head>
+<body>
+<div class="sky" aria-hidden="true"></div>
+<div class="stage" aria-hidden="true"><canvas id="skyC" width="240" height="168"></canvas><canvas id="scene" width="240" height="168"></canvas></div>
+<div class="veil" aria-hidden="true"></div>
+<div class="clock px" id="clock" aria-hidden="true">6:00 AM</div>
+
+<main>
+<!-- COVER -->
+<div class="wrap cover" data-h="6">
+  <header class="panel px">
+    <p class="kicker">Food · Neighborhoods</p>
+    <h1>Two Sandwiches Walked Into a Bodega</h1>
+    <p class="dek">One works the morning shift. The other clocks in after dark. We called 100 delis to find the punchline.</p>
+    <p class="byline">By <b>Betty, Ran and Siddhi</b> · Nov. 23, 2026</p>
+    <div class="cue" aria-hidden="true">Scroll<i>▼</i></div>
+  </header>
+</div>
+<div class="gap s"></div>
+<div class="wrap"><figure class="ph print px tape wide"><div class="slot" tabindex="0" role="button" aria-label="Add a photo"><span>Click or drop a photo<br>Opening image: a B.E.C. and a chopped cheese side by side on the counter</span><div class="tint"></div></div><figcaption>Caption and credit TK.</figcaption></figure></div>
+<div class="gap s"></div>
+<div class="wrap"><section class="panel px">
+  <p class="drop">A bacon, egg and cheese and a chopped cheese walk into a bodega.</p>
+  <p>You’ve heard this one. If you live in New York, you may have been in it. But the two rarely come in at the same hour. The BEC is a morning person. The chopped cheese is a night owl.</p>
+  <p>We wanted to know what each one pays at the register. So this fall, Betty, Ran and Siddhi called 100 delis and bodegas, 20 in each borough, and asked for the price of both. Sixty-six stores picked up and told us.</p>
+  <p>What follows is one day at the counter, from the first strip of bacon to the last order before the gate rolls down.</p>
+</section></div>
+<div class="gap"></div>
+
+<!-- 7:20 A.M. -->
+<div class="chap px" data-h="7.33"><small>7:20 A.M.</small><h2>“Salt, Pepper, Ketchup?”</h2></div>
+<div class="gap s"></div>
+<div class="wrap"><section class="panel px">
+  <p>The griddle at L&amp;M Delicatessen on Seventh Avenue in Chelsea is warm by 6. When the doors open, around 7:20, people are already waiting, the owner said. Most of them want the same thing: a bacon, egg and cheese on a roll.</p>
+  <p>Over on Avenue B, Sunny &amp; Annie’s Gourmet Deli has been feeding the East Village since 1997. Mornings there belong to the BEC, too, the owner said. People pick one up on the way to wherever they’re going. The coffee waits in big pots. You pour your own, carry it to the counter and pay. It’s the honor system, served hot.</p>
+</section></div>
+<div class="gap s"></div>
+<div class="pair wrap">
+  <figure class="ph print px tape"><div class="slot" tabindex="0" role="button" aria-label="Add a photo"><span>Click or drop a photo<br>People waiting as L&amp;M opens</span><div class="tint"></div></div><figcaption>L&amp;M Delicatessen, Chelsea. Caption and credit TK.</figcaption></figure>
+  <figure class="ph print px tape"><div class="slot" tabindex="0" role="button" aria-label="Add a photo"><span>Click or drop a photo<br>The self-serve coffee pots at Sunny &amp; Annie’s</span><div class="tint"></div></div><figcaption>Sunny &amp; Annie’s Gourmet Deli, Avenue B. Caption and credit TK.</figcaption></figure>
+</div>
+<div class="gap s"></div>
+<div class="wrap"><blockquote class="qtk px"><small>Quote TK</small>L&amp;M owner on the morning rush</blockquote></div>
+<div class="gap s"></div>
+<div class="wrap"><section class="panel px">
+  <p>If the city has a comfort food with a fixed address, it is this one. The bacon, egg and cheese is the hard-boiled egg of the deli menu: firm, set and pretty much the same in every kitchen. Sixty-two of the 66 delis we reached make one. The median price was $7.25. Half of them charged between $7 and $8.50, and every borough landed in roughly the same place. Many owners don’t even bother with cents. Forty of the 62 charge a clean $6, $7 or $8.</p>
+</section></div>
+<div class="gap s"></div>
+<div class="wrap"><section class="panel w px">
+  <h3>Sixty-two of 66 delis make a bacon, egg and cheese</h3>
+  <div class="stats">
+    <div class="stat"><b>$7.25</b><span>Median price</span></div>
+    <div class="stat"><b>$7–$8.50</b><span>Middle half of stores</span></div>
+    <div class="stat"><b>40 of 62</b><span>Charge a clean $6, $7 or $8</span></div>
+  </div>
+  <div class="units" id="unitsBec" role="img" aria-label="66 delis: 40 make a B.E.C. at a flat dollar price, 22 at another price, 4 don’t make one"></div>
+  <div class="legend"><span><i class="sw"></i>Clean $6, $7 or $8 (40)</span><span><i class="sw cents"></i>Another price (22)</span><span><i class="sw none"></i>Doesn’t make one (4)</span></div>
+  <p class="src">Source: phone survey of 66 delis, November 2026. Each sandwich is one store; their order is not meaningful.</p>
+</section></div>
+<div class="gap s"></div>
+<div class="wrap"><section class="panel px">
+  <p>Even a hard-boiled egg can get deviled, though. From Inwood to the Upper East Side, the typical BEC we were quoted cost $7. From Hell’s Kitchen down to the Financial District, it was closer to $9, and the prices picked up spare change along the way: $8.66 in the Financial District, $9.74 in the Flatiron district, $9.79 at L&amp;M. The priciest one in our survey wasn’t in Manhattan at all. It was $11 at Pruzzo’s Supermarket &amp; Deli in Pelham Bay, in the Bronx.</p>
+  <div class="tags" aria-label="Notable B.E.C. prices">
+    <div class="ptag"><b>$8.66</b><span>Financial District</span></div>
+    <div class="ptag"><b>$9.74</b><span>Flatiron district</span></div>
+    <div class="ptag"><b>$9.79</b><span>L&amp;M, Chelsea</span></div>
+    <div class="ptag hot"><b>$11</b><span>Pruzzo’s, Pelham Bay, the Bronx · priciest</span></div>
+  </div>
+</section></div>
+<div class="gap"></div>
+
+<!-- 2 P.M. -->
+<div class="chap px" data-h="14"><small>2 P.M.</small><h2>“How Much, Boss?”</h2></div>
+<div class="gap s"></div>
+<div class="wrap"><section class="panel px">
+  <p>By midafternoon the rush has passed, and there’s a moment to look at the invoices. This is where the yolk breaks.</p>
+  <div class="egg"><div class="eggart" aria-hidden="true"></div><div><b>$6.23</b><span>Average price of a dozen eggs in U.S. cities, March 2025, a record · Bureau of Labor Statistics</span></div></div>
+  <p>Bird flu wiped out millions of laying hens, and the average dozen eggs in U.S. cities hit a record $6.23 in March 2025, according to the Bureau of Labor Statistics. That came after the pandemic had already pushed costs up. At L&amp;M, the owner said, bacon goes up and down. Eggs just went up.</p>
+  <p>You’d expect the morning sandwich to crack under that. Both owners told us they mostly held the line. At Sunny &amp; Annie’s, the owner said the deli depends on its neighbors, so it didn’t feel right to raise prices every time her costs rose. The deli absorbed the difference. L&amp;M’s owner said he avoids sudden increases, too. His deli stayed open through the pandemic, he said, when few places nearby did.</p>
+</section></div>
+<div class="gap s"></div>
+<div class="pair wrap">
+  <figure class="ph print px tape"><div class="slot" tabindex="0" role="button" aria-label="Add a photo"><span>Click or drop a photo<br>Owner portrait, Sunny &amp; Annie’s</span><div class="tint"></div></div><figcaption>Owner name and title TK, Sunny &amp; Annie’s.</figcaption></figure>
+  <figure class="ph print px tape"><div class="slot" tabindex="0" role="button" aria-label="Add a photo"><span>Click or drop a photo<br>Owner portrait, L&amp;M</span><div class="tint"></div></div><figcaption>Owner name and title TK, L&amp;M.</figcaption></figure>
+</div>
+<div class="gap s"></div>
+<div class="wrap"><blockquote class="qtk px"><small>Quote TK</small>Sunny &amp; Annie’s owner on not raising prices</blockquote></div>
+<div class="gap s"></div>
+<div class="wrap" data-h="15.5"><section class="panel px">
+  <p>None of this makes their sandwiches cheap. L&amp;M’s BEC is $9.79, and Sunny &amp; Annie’s lists its version at $9.99 on Grubhub. Both sit near the top of our survey. What they’re protecting is something a little different: a price you don’t have to think about. You know what it cost yesterday, so you know what it costs today.</p>
+  <p>That may be why the BEC stays hard-boiled. When the same people come to the same counter every morning, nobody wants to be the one who changes the recipe.</p>
+</section></div>
+<div class="gap"></div>
+
+<!-- 11 P.M. -->
+<div class="chap px" data-h="23"><small>11 P.M.</small><h2>“Chop Cheese, Everything On It”</h2></div>
+<div class="gap s"></div>
+<div class="wrap"><section class="panel px">
+  <p>Then the sun goes down, and the menu loosens its tie.</p>
+  <p>The chopped cheese is ground beef, onions and American cheese, chopped together on the griddle and piled into a hero. If the BEC is hard-boiled, the chopped cheese is scrambled, and so are its prices.</p>
+</section></div>
+<div class="gap s"></div>
+<div class="wrap"><figure class="ph print px tape wide"><div class="slot" tabindex="0" role="button" aria-label="Add a photo"><span>Click or drop a photo<br>A chopped cheese on the griddle, late at night</span><div class="tint"></div></div><figcaption>Caption and credit TK.</figcaption></figure></div>
+<div class="gap s"></div>
+<div class="wrap"><blockquote class="qtk px"><small>Interview TK</small>Chopped cheese interview: when it sells, who comes in for it at night, and where the sandwich comes from</blockquote></div>
+<div class="gap s"></div>
+<div class="wrap"><section class="panel px">
+  <p>It was on 53 of the 66 menus, at a median of $10, usually about $2.50 more than the same store’s BEC. From there it’s all over the griddle. The cheapest, $7, turned up in Astoria and Elmhurst in Queens and in Melrose in the South Bronx. The Bronx had the lowest typical price, $9. Staten Island had the highest, $11, though only five Staten Island delis gave us a number.</p>
+</section></div>
+<div class="gap s"></div>
+<div class="wrap"><section class="panel w px">
+  <h3>The chopped cheese costs more, and its prices spread wider</h3>
+  <p class="sub">Prices quoted by phone, before tax</p>
+  <div class="cmp" id="cmp"></div>
+  <p class="src">Source: phone survey, November 2026. B.E.C.: 62 stores; chopped cheese: 53 stores. For the B.E.C., the survey reports the middle half of prices, not the lowest. Not shown: Prospect Park Deli’s $18 wagyu chopped cheese, a specialty version.</p>
+</section></div>
+<div class="gap s"></div>
+<div class="wrap"><section class="panel px">
+  <p>Where you are at night matters as much as when. The late crowd at L&amp;M includes people heading home from the bars, the owner said, and they tend to order a bacon, egg and cheese or a Philly steak. The chopped cheese belongs uptown, he said. Almost nobody downtown asks him for one, so he doesn’t make it.</p>
+  <p>The map agrees with him. Uptown, seven of the eight Manhattan delis we reached sell a chopped cheese, for $8 to $12. Below Central Park, three of nine don’t make it at all, and the rest charge $10.80 to $16.32.</p>
+  <div class="split">
+    <div><h4>Uptown Manhattan</h4><div class="units sm" id="unitsUp" role="img" aria-label="7 of 8 uptown delis sell a chopped cheese"></div><p><b>7 of 8</b> sell one · <b>$8–$12</b></p></div>
+    <div><h4>Below Central Park</h4><div class="units sm" id="unitsDown" role="img" aria-label="6 of 9 downtown delis sell a chopped cheese"></div><p><b>6 of 9</b> sell one · <b>$10.80–$16.32</b></p></div>
+  </div>
+</section></div>
+<div class="gap s"></div>
+<div class="wrap"><section class="panel px">
+  <p>That top price, at Ray’s Super Deli in the West Village, was the highest in the survey, with BONY’s FiDi Deli close behind at $15.90. And in Windsor Terrace, Brooklyn, Prospect Park Deli has taken the sandwich to the steakhouse: a wagyu chopped cheese for $18.</p>
+  <div class="tags" aria-label="Most expensive chopped cheeses">
+    <div class="ptag hot"><b>$16.32</b><span>Ray’s Super Deli, West Village</span></div>
+    <div class="ptag"><b>$15.90</b><span>BONY’s FiDi Deli, Financial District</span></div>
+    <div class="ptag gold"><b>$18</b><span>Wagyu, Prospect Park Deli, Windsor Terrace</span></div>
+  </div>
+</section></div>
+<div class="gap s"></div>
+<div class="wrap"><section class="panel px">
+  <p>Thirteen delis told us they don’t make one at all, and they’re scattered across every borough. Sometimes nobody asks. Sometimes the owner has other ideas. At Sunny &amp; Annie’s, the owner cares about healthy food, good bacon and fresh vegetables, and a griddle full of ground beef doesn’t fit the plan.</p>
+</section></div>
+<div class="gap"></div>
+
+<!-- CLOSING TIME -->
+<div class="chap px" data-h="24.5"><small>Closing time</small><h2>“Anything Else?”</h2></div>
+<div class="gap s"></div>
+<div class="wrap"><section class="panel px">
+  <p>Late at night, a deli menu reads like a record of everyone who ever asked for something.</p>
+  <p>L&amp;M has been in its current form since 1971, on a site that was selling food by 1928. Edward Hopper once painted it, the owner said. The menu leans Italian, and it grows when customers ask. Lately that has meant hash browns and a Taylor ham, egg and cheese for the New Jersey crowd. At Sunny &amp; Annie’s, the menu is drawn by hand. It has grown one item at a time for nearly three decades, and you can tell.</p>
+  <div class="board px" aria-label="Recent additions to L&amp;M’s menu">
+    <h4>L&amp;M · added because customers asked</h4>
+    <div class="item"><span>Hash Browns</span><span class="dots"></span><span class="tag">New</span></div>
+    <div class="item"><span>Taylor Ham, Egg &amp; Cheese</span><span class="dots"></span><span class="tag">For the New Jersey crowd</span></div>
+  </div>
+</section></div>
+<div class="gap s"></div>
+<div class="pair wrap">
+  <figure class="ph print px tape"><div class="slot" tabindex="0" role="button" aria-label="Add a photo"><span>Click or drop a photo<br>L&amp;M’s storefront on Seventh Avenue</span><div class="tint"></div></div><figcaption>L&amp;M Delicatessen, in its current form since 1971. Caption and credit TK.</figcaption></figure>
+  <figure class="ph print px tape"><div class="slot" tabindex="0" role="button" aria-label="Add a photo"><span>Click or drop a photo<br>Sunny &amp; Annie’s hand-drawn menu</span><div class="tint"></div></div><figcaption>The hand-drawn menu at Sunny &amp; Annie’s. Caption and credit TK.</figcaption></figure>
+</div>
+<div class="gap s"></div>
+<div class="wrap"><section class="panel px">
+  <p>Spend a day thinking about these two sandwiches and you start to notice what they share. Neither is fancy. Both are made fast, eaten standing up and paid for with whatever is in your pocket. And neither price is really set by the eggs or the beef alone. It’s set by the people on both sides of the counter: owners deciding what their neighbors can carry this month, and regulars who keep coming back because the answer has been fair.</p>
+</section></div>
+<div class="gap s"></div>
+<div class="wrap" data-h="25.5"><section class="panel px"><p class="ask">Tomorrow, at L&amp;M, the griddle will be warm by 6.</p></section></div>
+<div class="gap"></div>
+
+<!-- METHOD -->
+<div class="wrap" data-h="26"><section class="panel px method">
+  <h3>How we reported this</h3>
+  <p>In November 2026, three reporters called 100 delis and bodegas, 20 per borough, chosen from public listings to cover neighborhoods across each borough. We asked for the pre-tax price of a bacon, egg and cheese hero and a chopped cheese hero. Sixty-six stores completed the call. Seventeen were closed or unreachable when we called, nine didn’t pick up, four numbers were wrong, three declined and one wasn’t called. Prices are as stores gave them by phone unless noted. Figures are medians. Borough and neighborhood comparisons rest on 5 to 17 stores each. This is a snapshot of these stores, not a statistical sample of every deli in the city. Reporters also interviewed the owners of Sunny &amp; Annie’s and L&amp;M in person.</p>
+  <div class="callbar" id="calls" role="img" aria-label="Outcome of 100 calls"></div>
+  <div class="legend" id="callsKey"></div>
+  <footer>Reporting by Betty, Ran and Siddhi. Photos added on this page preview only in your browser and disappear on reload.</footer>
+</section></div>
+<div class="gap s"></div>
+</main>
+
+<script>
+{
+const root=document.documentElement.style;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const cl=v=>Math.max(0,Math.min(1,v));
+const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const mix=(a,b,t)=>{const A=hex(a),B=hex(b);return'#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('')};
+
+/* ---------- pixel scene (240 x 168 canvas), after a painted bodega front ---------- */
+const sc=$('scene'),g=sc.getContext('2d'),kc=$('skyC'),k=kc.getContext('2d');
+const R=(c,x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(x,y,w,h)};
+const F={A:'010101111101101',C:'011100100100011',D:'110101101101110',E:'111100110100111',F:'111100110100100',G:'011100101101011',H:'101101111101101',I:'111010010010111',K:'101101110101101',L:'100100100100111',M:'101111111101101',N:'110101101101101',O:'010101101101010',P:'110101110100100',R:'110101110101101',S:'011100010001110',T:'111010010010010',U:'101101101101111',W:'101101111111101',Y:'101101010010010','&':'010101010101011','.':'000000000000010','·':'000000010000000',' ':'000000000000000'};
+const txt=(c,s,x,y,sx,sy,col,gap=1)=>{c.fillStyle=col;let cx=x;for(const ch of s){const f=F[ch]||F[' '];for(let j=0;j<15;j++)if(f[j]==='1')c.fillRect(cx+(j%3)*sx,y+Math.floor(j/3)*sy,sx,sy);cx+=3*sx+gap}};
+const tw=(s,sx,gap=1)=>s.length*(3*sx+gap)-gap;
+const otxt=(c,s,x,y,sx,sy,fill,edge,gap=1)=>{[[-1,0],[1,0],[0,-1],[0,1],[1,1],[2,2],[-1,-1],[1,-1],[-1,1]].forEach(([dx,dy])=>txt(c,s,x+dx,y+dy,sx,sy,edge,gap));txt(c,s,x,y,sx,sy,fill,gap)};
+const disc=(c,cx,cy,r,col)=>{c.fillStyle=col;for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++)if(dx*dx+dy*dy<=r*r+r*.8)c.fillRect(Math.round(cx)+dx,Math.round(cy)+dy,1,1)};
+// sandwich sprite: used only by the chart
+const SPR=['.TTTTT.','BBBBBBB','GGGGGGG','RREEERR','YYYYYYY','.BBBBB.'];
+const SPC={T:'#eab26a',B:'#c98a45',G:'#6fae5a',R:'#e2453a',E:'#fff3c4',Y:'#f6d64a'};
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const pick=a=>a[Math.floor(rnd()*a.length)];
+const LAV='#c3b2de',LAVL='#d4c8ec',LAVD='#ab98cf',FRAME='#7d6aa8',EDGE='#4a3a6e',RED='#e2453a',YEL='#f6d64a',GRN='#3f6f2a';
+// watercolour-like mottling on the facade, as dithered pixels
+const mottle=Array.from({length:900},()=>[30+Math.floor(rnd()*180),30+Math.floor(rnd()*120),rnd()>.5?LAVL:LAVD]);
+// crowded window goods
+const PILE=['#e2453a','#f6d64a','#4a7fd0','#6fae5a','#f39b3d','#ffffff','#d96aa7','#8a4a2a','#2f3f8f'];
+const pile=(x0,y0,x1,y1)=>{const o=[];for(let y=y0;y<y1;y+=2)for(let x=x0;x<x1;x+=2)if(rnd()>.12)o.push([x,y,rnd()>.7?1:2,2,pick(PILE)]);return o};
+const goodsB=pile(82,128,121,146),goodsC=pile(153,125,207,143),goodsA=pile(62,128,77,145);
+const towers=[[-2,58,34],[60,18,42],[150,12,38],[210,46,32],[232,66,10]];
+const farW=[];towers.forEach(([x,y,w])=>{for(let r=y+4;r<150;r+=7)for(let c=x+3;c<x+w-3;c+=5)if(rnd()>.4)farW.push([c,r])});
+const stars=Array.from({length:70},(_,i)=>[(i*37)%240,(i*23)%84,i%6===0]);
+
+function product(i,x,y){ // little pictures on the yellow band (no sandwiches)
+  R(g,x,y,22,9,EDGE);R(g,x+1,y+1,20,7,'#fffaf0');
+  if(i===0){R(g,x+3,y+2,16,1,'#333');for(let r=0;r<2;r++)R(g,x+3,y+4+r*2,16,1,'#9a9a9a')}
+  if(i===1){R(g,x+1,y+1,20,7,'#bcd6f2');disc(g,x+11,y+4,3,'#ffffff');R(g,x+8,y+2,7,2,RED);R(g,x+8,y+5,7,2,'#2f5fb8')}
+  if(i===2){disc(g,x+11,y+4,3,'#c98a45');R(g,x+9,y+2,5,2,'#f08ab0');R(g,x+11,y+4,1,1,'#fffaf0')}
+  if(i===3){R(g,x+8,y+2,6,6,'#2f6fc0');R(g,x+9,y+4,4,1,'#ffffff');R(g,x+14,y+3,2,3,'#2f6fc0')}
+  if(i===4){R(g,x+9,y+2,5,3,'#f08ab0');R(g,x+10,y+5,3,2,'#d9a15a');R(g,x+11,y+7,1,1,'#d9a15a')}
+  if(i===5){R(g,x+8,y+3,6,5,'#ffffff');R(g,x+8,y+1,6,2,'#2f6fc0');R(g,x+9,y+5,4,1,'#2f6fc0')}
+  if(i===6){R(g,x+1,y+1,20,7,YEL);txt(g,'LOTTO',x+2,y+2,1,1,RED)}
+}
+function awningItem(i,cx,y){
+  if(i===0){R(g,cx-8,y+6,16,6,'#4a7fd0');for(let j=0;j<4;j++)R(g,cx-7+j*4,y+7,2,4,'#bcd6f2');disc(g,cx-4,y+4,2,'#e2453a');disc(g,cx+1,y+3,2,'#6fae5a');disc(g,cx+5,y+4,2,'#f39b3d')}
+  if(i===1){R(g,cx-9,y+4,18,7,'#d9a15a');R(g,cx-8,y+3,16,1,'#e8bb75');for(let j=0;j<4;j++)R(g,cx-6+j*4,y+5,1,3,'#b07a3a')}
+  if(i===2){R(g,cx-5,y+1,10,9,'#2f6fc0');R(g,cx-4,y+4,8,2,'#ffffff');R(g,cx+5,y+3,2,4,'#2f6fc0');txt(g,'COFFEE',cx-tw('COFFEE',1)/2,y+11,1,1,YEL)}
+  if(i===3){R(g,cx-3,y+1,6,11,'#e2453a');R(g,cx-3,y+4,6,3,'#ffffff');R(g,cx-2,y,4,1,'#bbbbbb')}
+  if(i===4){disc(g,cx,y+4,4,'#f08ab0');R(g,cx-3,y+8,7,2,'#d9a15a');R(g,cx-2,y+10,5,2,'#d9a15a');R(g,cx-1,y+12,3,1,'#d9a15a')}
+}
+function interiors(glow){
+  const base=glow?'#ffd27a':'#565a8c',hi=glow?'#fff1b8':'#6c71a6';
+  // left bay upper window
+  R(g,33,106,24,14,glow?'#ffd27a':'#e2b874');R(g,33,106,24,2,glow?'#fff1b8':'#efcd8f');
+  // window A
+  R(g,61,106,17,40,base);
+  R(g,62,107,7,9,'#f4f1e8');R(g,70,108,7,8,'#f4f1e8');for(let r=0;r<3;r++){R(g,63,109+r*2,5,1,'#9a9a9a');R(g,71,110+r*2,5,1,'#9a9a9a')}
+  R(g,62,128,15,17,'#4a2f3a');R(g,67,131,5,12,'#7a2a22');R(g,68,129,3,2,'#7a2a22');R(g,68,135,3,3,'#e2453a');
+  for(let r=0;r<2;r++)R(g,63,121+r*2,13,1,'#ffffff');
+  // window B
+  R(g,81,106,40,40,base);R(g,81,106,40,2,hi);
+  for(let i=0;i<5;i++){R(g,83+i*7,107,6,4,'#f4f1e8');R(g,84+i*7,108,4,1,'#8a8a8a')}
+  R(g,88,113,26,13,'#f39b3d');R(g,89,114,24,11,'#e2453a');
+  for(let j=0;j<9;j++)R(g,92+j,115+j,Math.max(1,17-2*j),1,'#f6d64a'); // pizza slice poster
+  R(g,95,117,2,2,'#b8231b');R(g,101,118,2,2,'#b8231b');R(g,98,121,2,2,'#b8231b');R(g,92,115,17,1,'#d9a15a');
+  goodsB.forEach(([x,y,w,h,c])=>R(g,x,y,w,h,c));
+  goodsA.forEach(([x,y,w,h,c])=>{if(y>141)R(g,x,y,w,h,c)});
+  // door glass with sky reflection
+  R(g,126,108,21,30,glow?'#ffd27a':'#4d5f9a');
+  if(!glow){R(g,128,111,8,4,'#7f93c9');R(g,134,117,10,5,'#6d82bd');R(g,129,126,7,4,'#7f93c9');R(g,138,131,6,3,'#33406e')}
+  R(g,126,123,21,1,FRAME);
+  R(g,128,140,17,7,'#ffffff');R(g,128,140,17,1,RED);R(g,128,146,17,1,RED);txt(g,'ATM',131,141,1,1,RED);
+  // window C
+  R(g,151,106,57,40,base);R(g,151,106,57,2,hi);
+  R(g,153,108,17,7,'#2f6fc0');txt(g,'ATM',156,109,1,1,'#ffffff');
+  R(g,172,108,9,9,'#f4f1e8');R(g,182,108,8,7,'#f4f1e8');for(let r=0;r<3;r++)R(g,173,110+r*2,7,1,'#9a9a9a');
+  R(g,192,109,14,8,'#ffffff');R(g,192,109,14,1,RED);R(g,192,116,14,1,RED);txt(g,'ATM',194,111,1,1,RED);
+  R(g,153,118,53,6,'#f39b3d');txt(g,'MINI MARKET',158,118,1,1,'#b8231b');
+  goodsC.forEach(([x,y,w,h,c])=>R(g,x,y,w,h,c));
+  R(g,152,143,55,3,RED);
+}
+function drawScene(h,night,lit){
+  g.clearRect(0,0,240,168);
+  towers.forEach(([x,y,w])=>{R(g,x,y,w,150-y,'#8a80b0');R(g,x,y,w,1,'#a59bc9')});
+  farW.forEach(([x,y])=>R(g,x,y,2,3,'#6d6496'));
+  // facade
+  R(g,29,29,182,122,EDGE);R(g,30,30,180,121,LAV);
+  mottle.forEach(([x,y,c])=>R(g,x,y,1,1,c));
+  // yellow cloud sign with store name
+  const bx=34,by=33;R(g,bx+2,by,46,26,'#c48a1e');R(g,bx,by+3,50,20,'#c48a1e');R(g,bx+5,by-2,12,4,'#c48a1e');R(g,bx+30,by-2,12,4,'#c48a1e');R(g,bx+46,by+8,6,10,'#c48a1e');
+  R(g,bx+3,by+1,44,24,YEL);R(g,bx+1,by+4,48,18,YEL);R(g,bx+6,by-1,10,3,YEL);R(g,bx+31,by-1,10,3,YEL);R(g,bx+47,by+9,4,8,YEL);
+  txt(g,'LUCKY',bx+6,by+3,2,2,'#c8352a',1);
+  txt(g,'MINI MARKET',bx+4,by+16,1,1,'#d9483b');
+  // DELI: white letters, red edge and shadow
+  otxt(g,'DELI',90,36,4,4,'#ffffff','#d23a2b',4);
+  // GROCERY + CORP.
+  txt(g,'GROCERY',157,36,2,2,RED,1);
+  R(g,157,50,48,2,RED);R(g,157,53,48,1,RED);R(g,157,51,1,3,RED);R(g,204,51,1,3,RED);
+  txt(g,'CORP.',186,56,1,1,RED);
+  // yellow product band
+  R(g,29,63,182,13,'#c48a1e');R(g,30,64,180,11,YEL);
+  for(let i=0;i<7;i++)product(i,33+i*25,65);
+  // awning
+  for(let y=76;y<96;y++){const ex=Math.floor((y-76)/3);R(g,27-ex,y,186+2*ex,1,y<78?'#c8352a':y>93?'#d23a2b':'#ec4a36')}
+  [0,1,2,3,4].forEach(i=>awningItem(i,[46,82,120,158,194][i],78));
+  // valance with lettering
+  R(g,19,96,202,9,YEL);R(g,19,96,202,1,'#c48a1e');R(g,19,104,202,1,'#c48a1e');
+  const words=['HOT & COLD SANDWICHES','SODAS','DAIRY','CANDY','ETC'];
+  let vx=120-(tw(words.join('  '),1)+0)/2;
+  words.forEach((w,i)=>{txt(g,w,vx,98,1,1,GRN);vx+=tw(w,1)+4;if(i<words.length-1){R(g,vx-3,100,2,2,RED)}});
+  // storefront frames
+  R(g,30,105,180,46,LAV);mottle.forEach(([x,y,c])=>{if(y>=105)R(g,x,y,1,1,c)});
+  R(g,32,105,26,16,FRAME);for(let y=124;y<146;y+=4)R(g,32,y,26,1,LAVD);
+  R(g,59,105,21,42,FRAME);R(g,79,105,44,42,FRAME);R(g,123,105,26,46,FRAME);R(g,149,105,60,42,FRAME);
+  interiors(false);
+  R(g,30,146,180,5,LAVD);R(g,124,148,24,3,'#9a97a6');
+  // lamp + hydrant
+  R(g,224,100,2,51,'#3b3a4a');R(g,219,98,12,2,'#3b3a4a');R(g,221,100,8,2,'#cfc9b0');
+  R(g,214,143,5,8,'#c8352a');R(g,213,145,7,2,RED);R(g,215,142,3,1,RED);
+  // sidewalk + street
+  R(g,0,151,240,8,'#cfc7d6');R(g,0,151,240,1,'#e3dcea');for(let x=10;x<240;x+=24)R(g,x,152,1,7,'#b3abbd');
+  R(g,0,159,240,9,'#5d5a6e');for(let x=4;x<240;x+=18)R(g,x,163,8,1,'#a9a6b8');
+
+  if(night>0){g.save();g.globalCompositeOperation='source-atop';g.globalAlpha=.62*night;R(g,0,0,240,168,'#141838');g.restore()}
+  if(lit>0){
+    g.save();g.globalAlpha=lit;
+    interiors(true);
+    farW.forEach(([x,y],i)=>{if(i%3&&(x<28||x>211||y<28))R(g,x,y,2,3,'#ffd27a')});
+    for(let x=24;x<218;x+=8)R(g,x,106,1,1,'#fff1b8');
+    g.globalAlpha=lit*.3;for(let x=24;x<218;x+=8)R(g,x-1,105,3,3,'#ffd36b');
+    R(g,58,151,152,3,'#ffd27a');R(g,206,151,34,2,'#ffe7a3');
+    g.globalAlpha=lit;R(g,221,100,8,2,'#fff6c8');
+    g.restore();
+  }
+  const on=h>18.6;
+  g.save();
+  if(on){g.globalAlpha=.35;R(g,184,125,24,12,'#ff3b5c');g.globalAlpha=1}else g.globalAlpha=.6;
+  R(g,186,127,19,8,on?'#2a0d18':'#3a2e48');txt(g,'OPEN',188,128,1,1,on?'#ff6b84':'#b07a8a');
+  g.restore();
+}
+function drawSky(h,a,b){
+  k.clearRect(0,0,240,168);
+  const so=1-cl((h-18.6)/.8);
+  if(so>0){const sp=cl((h-6)/13),x=14+212*sp,y=124-104*Math.sin(Math.PI*sp);
+    k.globalAlpha=so*.35;disc(k,x,y,13,'#fff3c4');k.globalAlpha=so;disc(k,x,y,8,mix('#ffd36b','#ff7a3d',cl((h-16)/2.5)));R(k,Math.round(x)-4,Math.round(y)-5,3,2,'#fff6d0');k.globalAlpha=1}
+  const st=cl((h-20)/2);if(st>0){k.globalAlpha=st;stars.forEach(([x,y,big])=>{R(k,x,y,1,1,'#fff');if(big){R(k,x-1,y,3,1,'#fff');R(k,x,y-1,1,3,'#fff')}});k.globalAlpha=1}
+  const mo=cl((h-19)/.8);if(mo>0){const mp=cl((h-19)/7),x=30+90*mp,y=84-66*Math.sin(Math.PI*.5*mp+.2);
+    k.globalAlpha=mo;disc(k,x,y,7,'#f3efe0');disc(k,x+3,y-2,6,mix(a,b,cl(y/168)));k.globalAlpha=1}
+}
+
+/* ---------- time of day follows the story ---------- */
+const K=[[6,'#a7cdea','#ffd9b8'],[8,'#7dbbea','#e0f0ff'],[12,'#4f9be0','#c0e0fa'],[16,'#6aa6dc','#f5e2c0'],[18,'#f0a35e','#ffd79b'],[19.3,'#7a56a6','#f2876c'],[21,'#2a2f62','#6a4482'],[24,'#070a18','#18203f']];
+const skyAt=h=>{if(h<=K[0][0])return[K[0][1],K[0][2]];for(let i=1;i<K.length;i++)if(h<=K[i][0]){const a=K[i-1],b=K[i],t=(h-a[0])/(b[0]-a[0]);return[mix(a[1],b[1],t),mix(a[2],b[2],t)]}const z=K[K.length-1];return[z[1],z[2]]};
+const bands=(a,b,n=12)=>'linear-gradient('+Array.from({length:n},(_,i)=>{const c=mix(a,b,i/(n-1));return`${c} ${(i/n*100).toFixed(2)}%,${c} ${((i+1)/n*100).toFixed(2)}%`}).join(',')+')';
+const fmt=h=>{h=(h%24+24)%24;const H=Math.floor(h),M=Math.floor((h-H)*4)*15;return((H%12)||12)+':'+String(M).padStart(2,'0')+(H<12?' AM':' PM')};
+const anchors=[...document.querySelectorAll('[data-h]')];
+function hourNow(){
+  const y=innerHeight*.55,pts=anchors.map(a=>[a.getBoundingClientRect().top,+a.dataset.h]);
+  if(y<=pts[0][0])return pts[0][1];
+  for(let i=1;i<pts.length;i++)if(y<=pts[i][0]){const[a,ha]=pts[i-1],[b,hb]=pts[i];return ha+(hb-ha)*cl((y-a)/(b-a||1))}
+  return pts[pts.length-1][1];
+}
+let ticking=false,lastKey='';
+function update(){
+  ticking=false;
+  const h=Math.round(hourNow()*8)/8; // step time in small jumps, like game frames
+  const key=String(h);if(key===lastKey)return;lastKey=key;
+  const [a,b]=skyAt(h),night=cl((h-18.8)/1.2),dark=night>.5,lit=cl((h-18.3)/1.2);
+  root.setProperty('--sky1',a);root.setProperty('--sky2',b);root.setProperty('--skyBands',bands(a,b));
+  root.setProperty('--card',dark?'#1c1a33':'#fffaf0');
+  root.setProperty('--cardInk',dark?'#f1eefc':'#1d1830');
+  root.setProperty('--cardSub',dark?'#b9b4d4':'#5b5470');
+  root.setProperty('--line',dark?'#8a84c4':'#2a2140');
+  root.setProperty('--rule',dark?'rgba(255,255,255,.2)':'rgba(29,24,48,.18)');
+  root.setProperty('--veil',`rgba(${Math.round(255-245*night)},${Math.round(250-238*night)},${Math.round(240-212*night)},${(.45-.17*night).toFixed(3)})`);
+  drawSky(h,a,b);drawScene(h,night,lit);
+  $('clock').textContent=fmt(h);
+}
+const req=()=>{if(!ticking){ticking=true;requestAnimationFrame(update)}};
+addEventListener('scroll',req,{passive:true});addEventListener('resize',()=>{lastKey='';req()});
+update();
+const io=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle('on',e.isIntersecting)),{rootMargin:'-25% 0px -25% 0px'});
+document.querySelectorAll('.step').forEach(s=>io.observe(s));
+
+/* ---------- graphics built only from figures in the draft ---------- */
+const PALE={T:'#efd2a8',B:'#ddb88e',G:'#a9cf9c',R:'#efa29c',E:'#fff8e0',Y:'#f8e7a0'};
+const spriteSVG=(x,y,s,pal=SPC)=>SPR.map((row,j)=>[...row].map((ch,i)=>ch==='.'?'':`<rect x="${x+i*s}" y="${y+j*s}" width="${s}" height="${s}" fill="${pal[ch]}"/>`).join('')).join('');
+const ghostSVG=(x,y,s)=>`<rect x="${x+s}" y="${y}" width="${5*s}" height="${s}" fill="currentColor" opacity=".35"/><rect x="${x}" y="${y+s}" width="${s}" height="${4*s}" fill="currentColor" opacity=".35"/><rect x="${x+6*s}" y="${y+s}" width="${s}" height="${4*s}" fill="currentColor" opacity=".35"/><rect x="${x+s}" y="${y+5*s}" width="${5*s}" height="${s}" fill="currentColor" opacity=".35"/>`;
+// unit chart: kinds is an array of 'full' | 'pale' | 'none'
+function units(el,kinds){
+  const draw=()=>{const W=el.clientWidth;if(!W)return;
+    const s=W<480?2:3,cw=8*s,ch=7*s,per=Math.max(1,Math.floor(W/cw)),rows=Math.ceil(kinds.length/per);
+    let o='';kinds.forEach((k,i)=>{const x=(i%per)*cw,y=Math.floor(i/per)*ch;o+=k==='none'?ghostSVG(x,y,s):spriteSVG(x,y,s,k==='pale'?PALE:SPC)});
+    el.innerHTML=`<svg width="${per*cw}" height="${rows*ch}" shape-rendering="crispEdges">${o}</svg>`};
+  new ResizeObserver(draw).observe(el);draw();
+}
+const rep=(n,k)=>Array(n).fill(k);
+units($('unitsBec'),[...rep(40,'full'),...rep(22,'pale'),...rep(4,'none')]);
+units($('unitsUp'),[...rep(7,'full'),'none']);
+units($('unitsDown'),[...rep(6,'full'),...rep(3,'none')]);
+document.querySelectorAll('.sw').forEach(sw=>{sw.innerHTML=sw.classList.contains('none')?`<svg viewBox="0 0 7 6" shape-rendering="crispEdges">${ghostSVG(0,0,1)}</svg>`:`<svg viewBox="0 0 7 6" shape-rendering="crispEdges">${spriteSVG(0,0,1,sw.classList.contains('cents')?PALE:SPC)}</svg>`});
+
+// B.E.C. vs chopped cheese on one price scale
+const LO=5,HI=17,pc=v=>(v-LO)/(HI-LO)*100,money=v=>'$'+(v%1?v.toFixed(2):v);
+const CMP=[
+  {name:'Bacon, egg and cheese',n:62,band:[7,8.5],bandLab:'Middle half $7–$8.50',med:7.25,max:11,maxLab:'Pruzzo’s $11'},
+  {name:'Chopped cheese',n:53,min:7,med:10,max:16.32,minLab:'$7 in Astoria, Elmhurst, Melrose',maxLab:'Ray’s $16.32'}
+];
+$('cmp').innerHTML=`<div class="axis">${[5,7,9,11,13,15,17].map(v=>`<span style="left:${pc(v)}%">$${v}</span>`).join('')}</div>`+CMP.map(r=>{
+  const span=r.band?`<i class="band" style="left:${pc(r.band[0])}%;width:${pc(r.band[1])-pc(r.band[0])}%"></i>`:`<i class="band thin" style="left:${pc(r.min)}%;width:${pc(r.max)-pc(r.min)}%"></i>`;
+  const ends=(r.min?`<i class="tick" style="left:${pc(r.min)}%"></i>`:'')+`<i class="tick" style="left:${pc(r.max)}%"></i>`;
+  return`<div class="crow"><div class="cname">${r.name}<span>${r.n} stores · median <b>${money(r.med)}</b></span></div>
+  <div class="ctrack">${span}${ends}<i class="cmed" style="left:${pc(r.med)}%"></i></div>
+  <div class="cnotes"><span>${r.band?r.bandLab:r.minLab}</span><span>Highest: ${r.maxLab}</span></div></div>`}).join('');
+
+// what happened to the 100 calls
+const CALLS=[['Completed',66,'#e2453a'],['Closed or unreachable',17,'#f39b3d'],['No answer',9,'#f6d64a'],['Wrong number',4,'#6fae5a'],['Declined',3,'#4a7fd0'],['Not called',1,'#9a8fc4']];
+$('calls').innerHTML=CALLS.map(([l,n,c])=>`<i style="flex:${n};background:${c}" title="${l}: ${n}"></i>`).join('');
+$('callsKey').innerHTML=CALLS.map(([l,n,c])=>`<span><i class="dot" style="background:${c}"></i>${l} ${n}</span>`).join('');
+
+/* ---------- photo slots ---------- */
+const load=(slot,file)=>{if(!file||!file.type.startsWith('image/'))return;let img=slot.querySelector('img');
+  if(!img){img=document.createElement('img');img.alt='';slot.prepend(img)}img.src=URL.createObjectURL(file);slot.classList.add('has')};
+document.querySelectorAll('.slot').forEach(slot=>{
+  const pick=()=>{const i=document.createElement('input');i.type='file';i.accept='image/*';i.onchange=()=>load(slot,i.files[0]);i.click()};
+  slot.addEventListener('click',pick);
+  slot.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick()}});
+  slot.addEventListener('dragover',e=>{e.preventDefault();slot.classList.add('drag')});
+  slot.addEventListener('dragleave',()=>slot.classList.remove('drag'));
+  slot.addEventListener('drop',e=>{e.preventDefault();slot.classList.remove('drag');load(slot,e.dataTransfer.files[0])});
+});
+}
+</script>
+</body>
+</html>
